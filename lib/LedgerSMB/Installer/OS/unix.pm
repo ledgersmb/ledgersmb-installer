@@ -98,11 +98,17 @@ sub cpanm_install($self, $installpath, $locallib, $unmapped_mods) {
     my $pid = open( my $cpanm_in, '|-', @cmd )
         or croak $log->fatal( "Unable to run cpanm: $!" );
     print $cpanm_in "$_\n" for @deps_input;
-    close( $cpanm_in );                  # waits for cpanm to finish
+    my $success = close( $cpanm_in );   # waits for cpanm to finish
+    my $error = $!;
     my $status = $?;
     waitpid( $pid, 0 );                  # explicit; no-op when already reaped
-    $status == 0
-        or croak $log->fatal( "Failure running cpanm - exit code: $status" );
+    if ($error == 0) {
+        $status == 0
+            or croak $log->fatal( "Failure running cpanm - exit code: $status" );
+    }
+    else {
+        croak $log->fatal( "Failure running cpanm: $!" );
+    }
 
     # only install modules which were not satisfied from cpanfile
     # as fallback, because we're missing version range restrictions
