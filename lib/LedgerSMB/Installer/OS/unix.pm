@@ -94,9 +94,8 @@ sub cpanm_install($self, $installpath, $locallib, $unmapped_mods) {
             ($range eq '0' ? $mod : "$mod~$range");
     }
 
-    my @deps_cmd = (@cmd, '-');
-    $log->debug( "open(): " . join(' ', map { "'$_'" } @deps_cmd ) );
-    my $pid = open( my $cpanm_in, '|-', @deps_cmd )
+    $log->debug( "open(): " . join(' ', map { "'$_'" } @cmd ) );
+    my $pid = open( my $cpanm_in, '|-', @cmd )
         or croak $log->fatal( "Unable to run cpanm: $!" );
     print $cpanm_in "$_\n" for @deps_input;
     close( $cpanm_in );                  # waits for cpanm to finish
