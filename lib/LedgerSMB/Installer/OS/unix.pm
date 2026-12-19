@@ -74,6 +74,7 @@ sub cpanm_install($self, $installpath, $locallib, $unmapped_mods) {
         $self->{cmd}->{cpanm},
         '--notest',
         '--metacpan',
+        '--skip-satisfied',
         '--without-recommends',
         '--local-lib', $locallib,
         );
