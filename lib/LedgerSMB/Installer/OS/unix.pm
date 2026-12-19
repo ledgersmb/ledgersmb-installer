@@ -102,12 +102,14 @@ sub cpanm_install($self, $installpath, $locallib, $unmapped_mods) {
     my $error = $!;
     my $status = $?;
     waitpid( $pid, 0 );                  # explicit; no-op when already reaped
-    if ($error == 0) {
-        $status == 0
-            or croak $log->fatal( "Failure running cpanm - exit code: $status" );
-    }
-    else {
-        croak $log->fatal( "Failure running cpanm: $!" );
+    if (not $success) {
+        if ($error == 0) {
+            $status == 0
+                or croak $log->fatal( "Failure running cpanm - exit code: $status" );
+        }
+        else {
+            croak $log->fatal( "Failure running cpanm: $error" );
+        }
     }
 
     # only install modules which were not satisfied from cpanfile
